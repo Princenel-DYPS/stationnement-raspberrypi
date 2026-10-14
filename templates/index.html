@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stationnement RPi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="carte">
+        <h1>Stationnement</h1>
+
+        <p class="places" id="places">{{ places_libres }}</p>
+        <p class="sous-places">places libres sur {{ capacite }}</p>
+
+        <p class="complet" id="complet"
+           {% if places_libres > 0 %}style="display:none"{% endif %}>
+            COMPLET
+        </p>
+
+        <table>
+            <tr><td>Compteur</td><td id="compteur">{{ compteur }}</td></tr>
+            <tr><td>État</td><td id="etat">{{ etat }}</td></tr>
+            <tr>
+                <td>Barrière</td>
+                <td id="barriere">
+                    {% if barriere_ouverte %}Ouverte{% else %}Fermée{% endif %}
+                </td>
+            </tr>
+        </table>
+
+        <div class="boutons">
+            <form method="POST" action="{{ url_for('commander_barriere', action='ouvrir') }}">
+                <button type="submit">Ouvrir</button>
+            </form>
+            <form method="POST" action="{{ url_for('commander_barriere', action='fermer') }}">
+                <button type="submit" class="secondaire">Fermer</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function rafraichir() {
+            try {
+                const r = await fetch("/api/etat");
+                const d = await r.json();
+                document.getElementById("places").textContent = d.places_libres;
+                document.getElementById("compteur").textContent = d.compteur;
+                document.getElementById("etat").textContent = d.etat;
+                document.getElementById("barriere").textContent =
+                    d.barriere_ouverte ? "Ouverte" : "Fermée";
+                document.getElementById("complet").style.display =
+                    d.places_libres > 0 ? "none" : "block";
+            } catch (e) {
+                console.error("Erreur rafraichissement:", e);
+            }
+            
+        }
+        setInterval(rafraichir, 1000);
+    </script>
+</body>
+</html>
