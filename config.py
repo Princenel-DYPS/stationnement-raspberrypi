@@ -1,0 +1,22 @@
+"""Configuration du systeme de stationnement."""
+
+# Pins GPIO (BCM) - Capteur ENTREE
+TRIG_ENTREE = 21
+ECHO_ENTREE = 20
+
+# Pins GPIO (BCM) - Capteur SORTIE
+TRIG_SORTIE = 19
+ECHO_SORTIE = 16
+
+# Servo-barriere via PCA9685
+SERVO_CANAL = 0
+ANGLE_FERME = 0
+ANGLE_OUVERT = 90
+
+# Seuils
+DISTANCE_DETECTION_CM = 10
+CAPACITE_MAX = 10
+
+# Delais (secondes)
+DELAI_BARRIERE_OUVERTE = 5
+DELAI_LECTURE_CAPTEUR = 0.1
