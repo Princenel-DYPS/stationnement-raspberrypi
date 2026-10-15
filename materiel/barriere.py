@@ -23,3 +23,5 @@ class Barriere:
         """Positionne le servo a l'angle ferme."""
         self.kit.servo[self.canal].angle = self.angle_ferme
         self.est_ouverte = False
+
+   

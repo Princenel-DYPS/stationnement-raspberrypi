@@ -10,12 +10,8 @@ from logique.stationnement import Stationnement
 
 def creer_composants():
     """Instancie capteurs, barriere et stationnement."""
-    capteur_entree = CapteurUltrason(
-        config.TRIG_ENTREE, config.ECHO_ENTREE, "entree"
-    )
-    capteur_sortie = CapteurUltrason(
-        config.TRIG_SORTIE, config.ECHO_SORTIE, "sortie"
-    )
+    capteur_entree = CapteurUltrason(config.TRIG_SORTIE, config.ECHO_SORTIE, "entree")
+    capteur_sortie = CapteurUltrason(config.TRIG_ENTREE, config.ECHO_ENTREE, "sortie")
     barriere = Barriere(
         config.SERVO_CANAL, config.ANGLE_FERME, config.ANGLE_OUVERT
     )

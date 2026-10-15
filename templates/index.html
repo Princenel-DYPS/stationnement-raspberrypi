@@ -30,10 +30,10 @@
         </table>
 
         <div class="boutons">
-            <form method="POST" action="{{ url_for('commander_barriere', action='ouvrir') }}">
+            <form method="POST" action="{{ url_for('controle_barriere', action='ouvrir') }}">
                 <button type="submit">Ouvrir</button>
             </form>
-            <form method="POST" action="{{ url_for('commander_barriere', action='fermer') }}">
+            <form method="POST" action="{{ url_for('controle_barriere', action='fermer') }}">
                 <button type="submit" class="secondaire">Fermer</button>
             </form>
         </div>
@@ -54,7 +54,6 @@
             } catch (e) {
                 console.error("Erreur rafraichissement:", e);
             }
-            
         }
         setInterval(rafraichir, 1000);
     </script>

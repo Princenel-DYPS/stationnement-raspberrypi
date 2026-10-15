@@ -1,18 +1,8 @@
-"""Machine a etats du stationnement."""
+
 
 import threading
 
-
 class Stationnement:
-    """Gere le compteur de voitures et la machine a etats."""
-
-    ETATS = [
-        "IDLE",
-        "DANS_BARRIERE_ENTREE",
-        "VOITURE_DANS_STATIONNEMENT",
-        "DANS_BARRIERE_SORTIE",
-        "VOITURE_HORS_STATIONNEMENT",
-    ]
 
     def __init__(self, capacite_max=10):
         self.capacite_max = capacite_max
@@ -21,54 +11,84 @@ class Stationnement:
         self.lock = threading.Lock()
 
     def get_compteur(self):
-        """Retourne le nombre de voitures (thread-safe)."""
         with self.lock:
             return self.compteur
 
     def get_etat(self):
-        """Retourne l'etat courant (thread-safe)."""
         with self.lock:
             return self.etat
 
     def est_plein(self):
-        """Retourne True si le stationnement est plein."""
         with self.lock:
             return self.compteur >= self.capacite_max
 
     def traiter_capteurs(self, entree_detecte, sortie_detecte):
-        """Met a jour l'etat selon les capteurs.
-
-        Retourne l'action a faire: 'ouvrir', 'fermer', ou None.
-        """
+        
         with self.lock:
-            action = None
 
+            
+            # ETAT : IDLE (au repos)
+           
             if self.etat == "IDLE":
+
+                # Capteur entree detecte + pas plein → voiture approche
                 if entree_detecte and self.compteur < self.capacite_max:
-                    self.etat = "DANS_BARRIERE_ENTREE"
-                    action = "ouvrir"
+                    self.etat = "APPROCHE_ENTREE"
+                    return "ouvrir"
+
+                # Capteur sortie detecte + au moins 1 voiture → voiture veut sortir
                 elif sortie_detecte and self.compteur > 0:
-                    self.etat = "DANS_BARRIERE_SORTIE"
-                    action = "ouvrir"
+                    self.etat = "APPROCHE_SORTIE"
+                    return "ouvrir"
 
-            elif self.etat == "DANS_BARRIERE_ENTREE":
-                if not entree_detecte:
-                    self.etat = "VOITURE_DANS_STATIONNEMENT"
+            # ETAT : APPROCHE_ENTREE
+            # La voiture a ete detectee par le capteur d'entree.
+            
+            elif self.etat == "APPROCHE_ENTREE":
+
+                
+                if sortie_detecte:
+                    self.etat = "CONFIRME_ENTREE"
+                    # Pas encore de compteur+1, on attend qu'elle finisse de passer
+
+                # Le capteur d'entree ne detecte PLUS et le capteur
+                # de sortie n'a JAMAIS detecte → la voiture a RECULE.
+                elif not entree_detecte and not sortie_detecte:
+                    self.etat = "IDLE"
+                    return "fermer"  # fermer sans compter
+
+            
+            #  CONFIRME_ENTREE
+            
+            elif self.etat == "CONFIRME_ENTREE":
+
+                # Plus rien detecte par aucun capteur,la voiture
+                # est completement passee.
+                if not entree_detecte and not sortie_detecte:
                     self.compteur += 1
-                    action = "fermer"
-
-            elif self.etat == "VOITURE_DANS_STATIONNEMENT":
-                if not entree_detecte and not sortie_detecte:
                     self.etat = "IDLE"
+                    return "fermer"
 
-            elif self.etat == "DANS_BARRIERE_SORTIE":
-                if not sortie_detecte:
-                    self.etat = "VOITURE_HORS_STATIONNEMENT"
+            # APPROCHE_SORTIE 
+            elif self.etat == "APPROCHE_SORTIE":
+
+                # Capteur d'entree detecte aussi → passage confirme
+                if entree_detecte:
+                    self.etat = "CONFIRME_SORTIE"
+
+                # Capteur sortie plus detecte et entree jamais detecte
+           
+                elif not sortie_detecte and not entree_detecte:
+                    self.etat = "IDLE"
+                    return "fermer"
+
+           
+            elif self.etat == "CONFIRME_SORTIE":
+
+               
+                if not entree_detecte and not sortie_detecte:
                     self.compteur -= 1
-                    action = "fermer"
-
-            elif self.etat == "VOITURE_HORS_STATIONNEMENT":
-                if not entree_detecte and not sortie_detecte:
                     self.etat = "IDLE"
+                    return "fermer"
 
-            return action
+            return None
